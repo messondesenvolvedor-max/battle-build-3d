@@ -1,0 +1,17 @@
+{
+  "name": "battle-build-3d",
+  "version": "1.0.0",
+  "description": "BATTLE BUILD 3D — jogo 3D de construção e tiro no navegador (Three.js + Socket.IO), com suporte a celular",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "socket.io": "^4.7.5"
+  },
+  "license": "MIT"
+}

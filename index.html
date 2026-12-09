@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b1020">
+  <title>BATTLE BUILD 3D</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game" tabindex="-1"></canvas>
+  <div id="touch-layer"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="hud-top-left">
+      <div id="pcount">👥 <b id="pc-alive">1</b>/<span id="pc-total">1</span> vivos · 🎯 <b id="pc-kills">0</b> elim.</div>
+      <div id="kill-feed"></div>
+    </div>
+    <div id="hud-top-right">
+      <span id="fps">-- FPS</span>
+      <button class="ibtn ui-interactive" id="btn-chat" title="Chat (T)">💬</button>
+      <button class="ibtn ui-interactive" id="btn-full" title="Tela cheia">⛶</button>
+      <button class="ibtn ui-interactive" id="btn-menu" title="Menu (Esc)">☰</button>
+    </div>
+
+    <div id="crosshair"><i class="ch-t"></i><i class="ch-b"></i><i class="ch-l"></i><i class="ch-r"></i><i class="ch-dot"></i></div>
+    <div id="hitmarker"></div>
+    <div id="scope"></div>
+    <div id="vignette"></div>
+    <div id="dmg-layer"></div>
+    <div id="prompt"></div>
+    <div id="toast"></div>
+
+    <div id="status">
+      <div class="bar shield"><span id="sh-fill"></span><b id="sh-txt">0</b></div>
+      <div class="bar health"><span id="hp-fill"></span><b id="hp-txt">100</b></div>
+    </div>
+
+    <div id="mats"></div>
+    <div id="ammo">
+      <div id="wname"></div>
+      <div class="ammo-line"><b id="ammo-mag">0</b><small id="ammo-res">/0</small></div>
+      <div id="reload-bar"><span></span></div>
+    </div>
+    <div id="build-info"></div>
+    <div id="build-panel"></div>
+    <div id="inventory"></div>
+
+    <div id="chat">
+      <div id="chat-log"></div>
+      <form id="chat-form" class="hidden ui-interactive">
+        <input id="chat-input" maxlength="120" autocomplete="off" placeholder="Digite e pressione Enter...">
+        <button type="submit">Enviar</button>
+      </form>
+    </div>
+    <div id="scoreboard" class="hidden"></div>
+  </div>
+
+  <div id="touch-ui"></div>
+
+  <div id="death" class="hidden">
+    <h2>ELIMINADO</h2>
+    <p id="death-by"></p>
+    <p id="death-timer"></p>
+  </div>
+
+  <div id="rotate-hint" class="hidden">📱↻ Gire o celular para o modo paisagem</div>
+
+  <!-- Tela inicial -->
+  <div id="start" class="screen">
+    <div class="panel">
+      <h1>BATTLE<span>BUILD</span> 3D</h1>
+      <p class="sub">Construa, atire e sobreviva num mundo aberto infinito.</p>
+      <input id="name-input" maxlength="16" placeholder="Seu nome" autocomplete="off">
+      <button id="play-btn" class="big">CARREGANDO...</button>
+      <div id="net-status">&nbsp;</div>
+      <div class="help">
+        <div>
+          <h3>💻 Computador</h3>
+          <p><b>WASD</b> mover · <b>Shift</b> correr · <b>Espaço</b> pular<br>
+          <b>Mouse</b> câmera · <b>Esq</b> atirar · <b>Dir</b> mirar<br>
+          <b>R</b> recarregar · <b>E</b> interagir · <b>B</b> construir<br>
+          <b>1-7</b> armas · <b>Z/X</b> peças · <b>C</b> material · <b>G</b> editar<br>
+          Construção: <b>Esq</b> colocar · <b>Dir</b> demolir · <b>R</b> girar<br>
+          <b>T</b> chat · <b>Tab</b> placar</p>
+        </div>
+        <div>
+          <h3>📱 Celular</h3>
+          <p>Lado esquerdo: <b>joystick</b> (empurre até o fim para correr)<br>
+          Lado direito: <b>arraste</b> para girar a câmera<br>
+          Botões: <b>ATIRAR</b>, <b>PULAR</b>, <b>MIRAR</b>, <b>RECARR.</b>, <b>USAR</b>, <b>CONSTR.</b><br>
+          Toque nos números para trocar de arma ou escolher a peça.<br>
+          Dica: jogue na horizontal e em tela cheia.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu de pausa / configurações -->
+  <div id="pause" class="screen hidden">
+    <div class="panel">
+      <h2>Configurações</h2>
+      <label>Sensibilidade <span data-out="sens"></span><input type="range" data-setting="sens" min="0.3" max="3" step="0.05"></label>
+      <label>Campo de visão (FOV) <span data-out="fov"></span><input type="range" data-setting="fov" min="60" max="100" step="1"></label>
+      <label>Volume <span data-out="volume"></span><input type="range" data-setting="volume" min="0" max="100" step="1"></label>
+      <label>Tamanho dos controles de toque <span data-out="tscale"></span><input type="range" data-setting="tscale" min="0.7" max="1.5" step="0.05"></label>
+      <label>Qualidade gráfica
+        <select data-setting="quality"><option value="auto">Automática</option><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option></select>
+      </label>
+      <label>Controles de toque
+        <select data-setting="touch"><option value="auto">Automático</option><option value="on">Sempre ligados</option><option value="off">Desligados</option></select>
+      </label>
+      <label class="check"><input type="checkbox" data-setting="fps"> Mostrar FPS</label>
+      <div class="row">
+        <button id="btn-resume" class="big">CONTINUAR</button>
+        <button id="btn-full2">Tela cheia</button>
+        <button id="btn-quit">Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
